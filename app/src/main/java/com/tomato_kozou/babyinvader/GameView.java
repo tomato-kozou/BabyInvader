@@ -13,9 +13,21 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ *  ゲームのメイン画面（描画・移動・当たり判定・進行管理）を担当するカスタムビュー
+ */
 
 public class GameView extends FrameLayout {
+
+    // --- ゲームバランス調整用の定数（マジックナンバーの排除） ---
+    private static final long BOSS_SPAWN_TIME_MS = 90000; // ボス出現時間（90秒）
+    private static final int BOSS_HP = 100;               // ボスのHP
+    private static final int BOSS_SIZE = 200;             // ボスのサイズ(px)
+    private static final int BOSS_SHOOT_INTERVAL = 3000;  // ボスの射撃間隔(3秒)
+    private static final int ENEMY_SIZE = 100;            // 通常敵のサイズ(px)
+    private static final int ENEMY_SPEED = 10;            // 敵の移動速度
+    private static final int BULLET_SIZE = 50;            // 弾のサイズ(px)
+    private static final double COLLISION_ADJUST = 0.8;   // 当たり判定の甘さ（80%）
     private List<Enemy> enemies = new ArrayList<>(); // 敵を管理するリスト
     private DroidCharacter droidChar;
     private int screenWidth, screenHeight;
@@ -41,7 +53,10 @@ public class GameView extends FrameLayout {
 
     }
 
-    // ゲーム開始時に呼ぶ初期化
+    /**
+     * ゲーム開始時に呼ぶ初期化
+     */
+
     public void initGame(ImageView droidImage, int screenWidth, int screenHeight, TextView scoreText) {
         // ログに出力
         L.d("IN");
@@ -80,7 +95,7 @@ public class GameView extends FrameLayout {
             droidChar.move();
         }
 
-        if (System.currentTimeMillis() - startTime > 90000 && !isBossSpawned) {
+        if (System.currentTimeMillis() - startTime > BOSS_SPAWN_TIME_MS  && !isBossSpawned) {
 //        if (System.currentTimeMillis() - startTime > 3000 && !isBossSpawned) { // test
             this.spawnBoss();
             this.isBossSpawned = true;
@@ -89,7 +104,7 @@ public class GameView extends FrameLayout {
         // 敵と弾の当たり判定
         for (int i = 0; i < enemies.size(); i++) {
             Enemy enemy = enemies.get(i);
-            enemy.setSpeed(10);
+            enemy.setSpeed(ENEMY_SPEED);
             enemy.move();
 
             for (int j = 0; j < bullets.size(); j++) {
@@ -179,7 +194,7 @@ public class GameView extends FrameLayout {
             }
 
             // 画面外で消去
-            if (b.imageView.getY() < -50 || b.imageView.getX() > screenWidth + 50) {
+            if (b.imageView.getY() < -BULLET_SIZE  || b.imageView.getX() > screenWidth + BULLET_SIZE ) {
                 removeView(b.imageView);
                 bullets.remove(i);
                 i--;
@@ -201,7 +216,7 @@ public class GameView extends FrameLayout {
 
         // 敵のサイズ設定（100px相当）
         int enemySize = 100;
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(enemySize, enemySize);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ENEMY_SIZE, ENEMY_SIZE);
 
         // 画面端の敵を倒せるようにドロイド君の半分の幅を追加
         int padding = (int) (droidChar.imageView.getWidth() * 0.5f);
@@ -394,15 +409,14 @@ public class GameView extends FrameLayout {
 
         this.boss = new Enemy(bossImageView);
         boss.setBoss(true); // ボス属性を付与
-        boss.setHp(100);
+        boss.setHp(BOSS_HP);
 //        boss.setHp(10); // test
 
         // 敵のサイズ設定（100px相当）
-        int enemySize = 200;
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(enemySize, enemySize);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(BOSS_SIZE, BOSS_SIZE);
 
         params.leftMargin = 0;
-        params.topMargin = enemySize;
+        params.topMargin = BOSS_SIZE;
 
         // 画面サイズをEnemyクラスに渡す
         this.boss.setScreenWidth(screenWidth);
@@ -438,7 +452,7 @@ public class GameView extends FrameLayout {
                     ImageView enemyBulletImageView = new ImageView(getContext());
                     enemyBulletImageView.setImageResource(R.drawable.enemy_bullet);
 
-                    FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(50, 50);
+                    FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(BULLET_SIZE, BULLET_SIZE);
                     params.leftMargin = (int) (currentBossX + 75);
                     params.topMargin = (int) (currentBossY + 200);
 
@@ -462,11 +476,11 @@ public class GameView extends FrameLayout {
                     bullets.add(enemyBullet);
 
                     // 次の射撃予約
-                    handler.postDelayed(this, 3000);
+                    handler.postDelayed(this, BOSS_SHOOT_INTERVAL);
 
                 }
             }
-        }, 3000);
+        }, BOSS_SHOOT_INTERVAL);
         L.d("OUT");
     }
 
