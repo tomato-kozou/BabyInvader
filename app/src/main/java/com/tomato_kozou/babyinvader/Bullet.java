@@ -1,40 +1,44 @@
 package com.tomato_kozou.babyinvader;
 
-import android.content.Context;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 public class Bullet extends GameObject {
+    // --- 定数化（マジックナンバーの排除） ---
+    private static final int BULLET_SIZE = 50;         // 弾のサイズ
+    private static final int PLAYER_SPEED = 20;        // 味方の弾の速度
+    private static final int ENEMY_SPEED = 10;         // 敵の弾の速度
+
     private float x;
     private float y;
-
     private boolean isEnemyBullet;
 
-
-    public Bullet (ImageView imageView, float startX, float startY) {
+    public Bullet(ImageView imageView, float startX, float startY) {
         super(imageView);
-        L.d("IN");
-        this.imageView.setImageResource(R.drawable.bullet);
         this.x = startX;
         this.y = startY;
 
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(50, 50);
+        // 初期画像の設定（デフォルトは味方の弾）
+        this.imageView.setImageResource(R.drawable.bullet);
+
+        // サイズ設定を定数で管理
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(BULLET_SIZE, BULLET_SIZE);
         this.imageView.setLayoutParams(params);
+
+        // 初期位置の適用
         this.imageView.setTranslationX(this.x);
         this.imageView.setTranslationY(this.y);
-        L.d("OUT");
     }
 
     @Override
     public void move() {
-        L.d("IN");
+        // 定数を使った速度計算
         if (this.isEnemyBullet) {
-            this.y += 10;
+            this.y += ENEMY_SPEED;
         } else {
-            this.y -= 20;
+            this.y -= PLAYER_SPEED;
         }
-        this.imageView.setTranslationY(y);
-        L.d("OUT");
+        this.imageView.setTranslationY(this.y);
     }
 
     public boolean getEnemyBullet() {
@@ -43,7 +47,8 @@ public class Bullet extends GameObject {
 
     public void setEnemyBullet(boolean isEnemyBullet) {
         this.isEnemyBullet = isEnemyBullet;
-        if (isEnemyBullet) {
+        // 敵の弾なら画像を切り替える
+        if (this.isEnemyBullet) {
             this.imageView.setImageResource(R.drawable.enemy_bullet);
         }
     }
