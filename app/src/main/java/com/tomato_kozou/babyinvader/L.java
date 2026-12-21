@@ -3,21 +3,27 @@ package com.tomato_kozou.babyinvader;
 import android.util.Log;
 
 public class L {
+    // ★定数化：本番環境ではログを出さない設定にするためのフラグ
+    private static final boolean IS_DEBUG = true;
+    private static final String DEFAULT_TAG = "MY_LOG";
+
     public static void d(String message) {
-        // スタックトレースｋら現在の呼び出し情報を取得
+        if (!IS_DEBUG) return; // デバッグモードでなければ即終了
+
+        // スタックトレースから呼び出し情報を取得
         StackTraceElement[] elements = Thread.currentThread().getStackTrace();
-        // 1: getStackTrace, 2: d(L.java), 3: 呼び出し元(MainActivity.javaなど）
+
+        // 0: getStackTrace, 1: d(L.java), 2: 呼び出し元(GameView.javaなど)
+        // ※Android Studioのバージョン等により深度が変わる場合があるので、念のためチェック
+        if (elements.length < 4) return;
         StackTraceElement e = elements[3];
 
         String className = e.getFileName().replace(".java", "");
         String methodName = e.getMethodName();
         int lineNumber = e.getLineNumber();
 
-        String tag = "MY_LOG";
         String logMessage = String.format("[%s.%s():%d] %s", className, methodName, lineNumber, message);
 
-        Log.d(tag, logMessage);
-
-
+        Log.d(DEFAULT_TAG, logMessage);
     }
 }
